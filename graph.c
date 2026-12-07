@@ -25,6 +25,44 @@ void gr_connected_components(Graph *g, int *cc)
     cc[0] = 0;
 
     /* Энд функцийг хэрэгжүүл */
+    int *visited = (int *)calloc(g->n + 1, sizeof(int));
+    int *stack = (int *)malloc(sizeof(int) * (g->n + 1));
+    int i;
+
+    if (visited == NULL || stack == NULL) {
+        free(visited);
+        free(stack);
+        return;
+    }
+
+    for (i = 1; i <= g->n; i++) {
+        if (visited[i])
+            continue;
+
+        int top = 0;
+        int count = 0;
+        cc[0]++;
+        visited[i] = 1;
+        stack[top++] = i;
+
+        while (top > 0) {
+            int u = stack[--top];
+            Elm *cur;
+            count++;
+
+            for (cur = g->adj[u].head; cur != NULL; cur = cur->next) {
+                int v = cur->x;
+                if (!visited[v]) {
+                    visited[v] = 1;
+                    stack[top++] = v;
+                }
+            }
+        }
+        cc[cc[0]] = count;
+    }
+
+    free(visited);
+    free(stack);
 }
 
 /*
@@ -33,4 +71,9 @@ void gr_connected_components(Graph *g, int *cc)
 void gr_add_edge(Graph *g, int x, int y)
 {
     /* Энд функцийг хэрэгжүүл */
+    if (x < 1 || x > g->n || y < 1 || y > g->n)
+        return;
+    l_push_back(&g->adj[x], y);
+    l_push_back(&g->adj[y], x);
+    g->m++;
 }
